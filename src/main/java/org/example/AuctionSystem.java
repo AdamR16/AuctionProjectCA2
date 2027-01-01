@@ -1,6 +1,7 @@
 package org.example;
 
 import java.io.Serializable;
+import java.util.Comparator;
 
 //can be tested without the GUI.
 public class AuctionSystem implements Serializable {
@@ -27,8 +28,67 @@ public class AuctionSystem implements Serializable {
     public Bidder findBidder(int id) {
         return bidderTable.get(id);
     }
+    //sorting options
+    public static final Comparator<AuctionLot> BY_TITLE =
+            (a, b) -> a.getTitle().compareToIgnoreCase(b.getTitle());
+    public static final Comparator<AuctionLot> BY_TYPE =
+            (a, b) -> a.getType().compareToIgnoreCase(b.getType());
+    public static final Comparator<AuctionLot> BY_YEAR_ASC =
+            (a, b) -> a.getYear() - b.getYear();
+    public static final Comparator<AuctionLot> BY_YEAR_DESC =
+            (a, b) -> b.getYear() - a.getYear();
 
-    // TODO: addLot, editLot, withdrawLot, sellLot, searchLots
+    //LOT METHODS
+    // TODO: sellLot,
+    public AuctionLot addLot(String title, String description, String type,
+                             int year, double price, String imageUrl) {
+        AuctionLot lot = new AuctionLot(nextLotId++, title, description, type, year, price, imageUrl);
+        lots.add(lot);
+        lotTable.put(lot.getId(), lot);
+        return lot;
+    }
+    public void editLot(int id, String title, String description, String type,
+                        int year, double price, String imageUrl) {
+        AuctionLot lot = findLot(id);
+        lot.setTitle(title);
+        lot.setDescription(description);
+        lot.setType(type);
+        lot.setYear(year);
+        lot.setAskingPrice(price);
+        lot.setImageUrl(imageUrl);
+    }
+    public MyList<AuctionLot> searchLots(String name, String type, Integer year,
+                                         String keyword, Comparator<AuctionLot> order) {
+        MyList<AuctionLot> results = new MyList<>();
+        for (AuctionLot lot : lots) {
+            if (matches(lot.getTitle(), name)
+                    && matches(lot.getType(), type)
+                    && matches(lot.getDescription(), keyword)
+                    && (year == null || lot.getYear() == year)) {
+                results.add(lot);
+            }
+        }
+        Sorter.sort(results, order);
+        return results;
+    }
+
+    private boolean matches(String text, String search) {
+        return text.toLowerCase().contains(search.toLowerCase());
+    }
+
+    public boolean withdrawLot(int id) {
+        AuctionLot lot = findLot(id);
+        if (lot == null || lot.isSold()) {
+            return false;
+        }
+        // Remove this lots bids from each bidder's history
+        for (Bid bid : lot.getBids()) {
+            bid.getBidder().getBids().remove(bid);
+        }
+        lots.remove(lot);
+        lotTable.remove(id);
+        return true;
+    }
+}
     // TODO: addBidder, editBidder, searchBidders
     // TODO: addBid, withdrawBid
-}
