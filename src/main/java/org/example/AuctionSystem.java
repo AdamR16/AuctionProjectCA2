@@ -28,6 +28,7 @@ public class AuctionSystem implements Serializable {
     public Bidder findBidder(int id) {
         return bidderTable.get(id);
     }
+
     //sorting options
     public static final Comparator<AuctionLot> BY_TITLE =
             (a, b) -> a.getTitle().compareToIgnoreCase(b.getTitle());
@@ -47,6 +48,7 @@ public class AuctionSystem implements Serializable {
         lotTable.put(lot.getId(), lot);
         return lot;
     }
+
     public void editLot(int id, String title, String description, String type,
                         int year, double price, String imageUrl) {
         AuctionLot lot = findLot(id);
@@ -57,6 +59,7 @@ public class AuctionSystem implements Serializable {
         lot.setAskingPrice(price);
         lot.setImageUrl(imageUrl);
     }
+
     public MyList<AuctionLot> searchLots(String name, String type, Integer year,
                                          String keyword, Comparator<AuctionLot> order) {
         MyList<AuctionLot> results = new MyList<>();
@@ -89,6 +92,22 @@ public class AuctionSystem implements Serializable {
         lotTable.remove(id);
         return true;
     }
-}
-    // TODO: addBidder, editBidder, searchBidders
+
+    // BIDDER METHODS -  Meant to be Darraghs
+    // TODO: searchBidders
+    public Bidder addBidder(String name, String address, String telephone, String email) {
+        Bidder bidder = new Bidder(nextBidderId++, name, address, telephone, email);
+        bidders.add(bidder); //puts in list
+        bidderTable.put(bidder.getId(), bidder); //puts in hash table
+        return bidder;
+    }
+
+    public void editBidder(int id, String name, String address, String telephone, String email) {
+        Bidder bidder = findBidder(id);
+        bidder.setName(name);
+        bidder.setAddress(address);
+        bidder.setTelephone(telephone);
+        bidder.setEmail(email); //all setters replace old details with new
+    }
     // TODO: addBid, withdrawBid
+}
